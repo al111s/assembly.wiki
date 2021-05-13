@@ -4,6 +4,18 @@
 
 === gas (GNU assembler) on 32 bit Linux
 
+
+
+=== gas (GNU assembler) on 64 bit Linux
+
+
+== gas (GNU assembler) on Windows
+
+=== gas (GNU assembler) on 32 bit Windows
+=== gas (GNU assembler) on 64 bit Windows
+
+== gas (GNU assembler) / gcc command line flags and options
+
 Consider the following gas code for 32 bit linux:
 
 .*`exit1.s`*
@@ -190,12 +202,3 @@ as --32 -o exit1.o exit1.s
 `#e)`        ld --build-id -m elf_i386 --hash-style=gnu -static -o exit1 -s --nmagic exit1.o
 `#f)`        ld            -m elf_i386 --hash-style=gnu -static -o exit1 -s --nmagic exit1.o
 ----
-
-
-=== gas (GNU assembler) on 64 bit Linux
-
-
-== gas (GNU assembler) on Windows
-
-=== gas (GNU assembler) on 32 bit Windows
-=== gas (GNU assembler) on 64 bit Windows
