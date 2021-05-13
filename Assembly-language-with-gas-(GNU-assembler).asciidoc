@@ -38,6 +38,20 @@ Of course you can also run `ld`. Pass `gcc` the `-v` flag above, to see the invo
 
 === gas (GNU assembler) on 64 bit Linux
 
+Consider this file https://github.com/Dman95/SASM/blob/7e3ae6da1c219a68e26d38939338567e5c27151a/Linux/share/sasm/Projects/GASHellox64.asm[GASHellox64.asm]
+
+Turn it into a binary in one of these ways:
+
+[source,bash]
+----
+rm  -f GASHellox64 # remove any existing binary
+gcc -o GASHellox64 -no-pie -fno-pie -x assembler GASHellox64.asm
+./GASHellox64
+ls -l GASHellox64
+ldd   GASHellox64
+----
+
+Of course you can also run `ld`. Pass `gcc` the `-v` flag above, to see the invocations of `as` and `ld`.
 
 == gas (GNU assembler) on Windows
 
