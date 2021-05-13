@@ -34,6 +34,8 @@ for link_flag in     ""              `#empty`                      \
                      ; do
     echo -e "\n\n\n$link_flag"
     echo "===================================="
+    rm  -f exit   # clear any previous binary
+
     # create binary exit from code in exit.s
     gcc -o exit -m32 -nostdlib $link_flag -x assembler   exit.s
     #           -m32 -> 32 bit assembly
