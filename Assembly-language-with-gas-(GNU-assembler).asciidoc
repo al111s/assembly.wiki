@@ -18,37 +18,174 @@ _start:
         int $0x80
 ----
 
+
+Run it. The important line in the code below, is the gcc invocation:
+[source,bash]
+----
+rm  -f exit   # clear any previous binary
+INDENT="    "
+
+for link_flag in     '`#empty`'                \
+                     "-pie -fpie"              \
+                     "-static"                 \
+                     "-static -s"              \
+                     "-static -s -Wl,--nmagic" \
+                     "-static -s -Wl,--nmagic,--build-id=none" \
+                     ; do
+    echo -e "\n\n\n$link_flag"
+    echo "===================================="
+    # create binary exit from code in exit.s
+    gcc -o exit -m32 -nostartfiles $link_flag -x assembler   exit.s
+    #           -m32 -> 32 bit assembly
+    #                -nostartfiles -> no startfiles (crt*) [avoid error "multiple definition of `_start'", "undefined reference to `main'"]
+    #                                         -x assembler -> needed is file were named exit.asm (gas detects .s files as assembly, but not .asm)
+
+    echo -e "\nfile exit"
+    file exit 2>&1 | sed "s/^/$INDENT/"
+
+    echo -e "\nldd exit"
+    ldd exit 2>&1 | sed "s/^/$INDENT/"
+
+    echo -e "\nnm exit"
+    nm exit 2>&1 | sed "s/^/$INDENT/"
+
+    echo -e "\nwc -c < exit   # size in bytes"
+    wc -c < exit 2>&1 | sed "s/^/$INDENT/"
+done
+----
+
+The output is a continually smaller binary. See the details below, noting the size:
+
+[source]
+----
+   (empty)
+====================================
+   # same as -pie -fpie
+
+
+
+-pie -fpie
+====================================
+
+file exit
+    exit: ELF 32-bit LSB pie executable, Intel 80386, version 1 (SYSV), dynamically linked, interpreter /lib/ld-linux.so.2, BuildID[sha1]=b212b6424643b53da35c51568712529108a329d5, not stripped
+
+ldd exit
+    	linux-gate.so.1 (0xf7fc5000)
+    	libc.so.6 => /lib32/libc.so.6 (0xf7dab000)
+    	/lib/ld-linux.so.2 (0xf7fc7000)
+
+nm exit
+    00003000 D __bss_start
+    00002f90 d _DYNAMIC
+    00003000 D _edata
+    00003000 D _end
+    00001000 T _start
+
+wc -c < exit   # size in bytes
+    13132
+
+
+
+-static
+====================================
+
+file exit
+    exit: ELF 32-bit LSB executable, Intel 80386, version 1 (SYSV), statically linked, BuildID[sha1]=2c6c2b7b53788e223939fbe2eff41f7c61666353, not stripped
+
+ldd exit
+    	not a dynamic executable
+
+nm exit
+    0804a000 T __bss_start
+    0804a000 T _edata
+    0804a000 T _end
+    08049000 T _start
+
+wc -c < exit   # size in bytes
+    4540
+
+
+
+-static -s
+====================================
+
+file exit
+    exit: ELF 32-bit LSB executable, Intel 80386, version 1 (SYSV), statically linked, BuildID[sha1]=e213f50ec388f3dde72d983a0b1c24a328b0c688, stripped
+
+ldd exit
+    	not a dynamic executable
+
+nm exit
+    nm: exit: no symbols
+
+wc -c < exit   # size in bytes
+    4304
+
+
+
+-static -s -Wl,--nmagic
+====================================
+
+file exit
+    exit: ELF 32-bit LSB executable, Intel 80386, version 1 (SYSV), statically linked, BuildID[sha1]=e5baccaddc414ff02e852f43b27c57ab353c8cba, stripped
+
+ldd exit
+    	not a dynamic executable
+
+nm exit
+    nm: exit: no symbols
+
+wc -c < exit   # size in bytes
+    360
+
+
+
+-static -s -Wl,--nmagic,--build-id=none
+====================================
+
+file exit
+    exit: ELF 32-bit LSB executable, Intel 80386, version 1 (SYSV), statically linked, stripped
+
+ldd exit
+    	not a dynamic executable
+
+nm exit
+    nm: exit: no symbols
+
+wc -c < exit   # size in bytes
+    236
+
+----
+
 [source,bash]
 ----
 rm  -f exit   # clear any previous binary
 
 # create binary exit from code in exit.s
-gcc -o exit -m32 -nostartfiles -pie -x assembler   exit.s
+gcc -o exit -m32 -nostartfiles -shared -x assembler   exit.s
 #           -m32 -> 32 bit assembly
 #                -nostartfiles -> no startfiles (crt*) [avoid error "multiple definition of `_start'", "undefined reference to `main'"]
-#                              -pie (default: dynamically linked position independant executable)
+#                              -shared (default: dynamically linked position independant executable)
 #                               -x assembler -> needed is file were named exit.asm (gas detects .s files as assembly, but not .asm)
 
 file exit
-# -> exit: ELF 32-bit LSB pie executable, Intel 80386, version 1 (SYSV), dynamically linked, interpreter /lib/ld-linux.so.2, BuildID[sha1]=b212b6424643b53da35c51568712529108a329d5, not stripped
+# -> exit: ELF 32-bit LSB pie executable, Intel 80386, version 1 (SYSV), dynamically linked, BuildID[sha1]=0f620270463343a8e75f301b4aa123dd1d1588f9, not stripped
 # Note: 32-bit pie
 
 ldd exit
 # ->
-#	linux-gate.so.1 (0xf7ee3000)
-#	libc.so.6 => /lib32/libc.so.6 (0xf7cc9000)
-#	/lib/ld-linux.so.2 (0xf7ee5000)
+#	linux-gate.so.1 (0xf7ede000)
+#	libc.so.6 => /lib32/libc.so.6 (0xf7cc4000)
+#	/lib/ld-linux.so.2 (0xf7ee0000)
 
 nm exit
 # ->
-# 00003000 D __bss_start
-# 00002f90 d _DYNAMIC
-# 00003000 D _edata
-# 00003000 D _end
+# 00002fa0 d _DYNAMIC
 # 00001000 T _start
 
 ls -l exit
-# -> 13132 bytes
+# -> 13004
 ----
 
 === gas (GNU assembler) on 64 bit Linux
