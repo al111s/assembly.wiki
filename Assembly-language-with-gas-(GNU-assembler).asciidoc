@@ -8,6 +8,12 @@ The following is a tutorial for which commands to issue with gas (GNU assembler)
 
 Consider this file https://raw.githubusercontent.com/Dman95/SASM/7e3ae6da1c219a68e26d38939338567e5c27151a/Linux/share/sasm/Projects/GASHello.asm[GASHello.asm]
 
+[source,bash]
+----
+# download file
+curl -O https://raw.githubusercontent.com/Dman95/SASM/7e3ae6da1c219a68e26d38939338567e5c27151a/Linux/share/sasm/Projects/GASHello.asm
+----
+
 Turn it into a binary in one of these ways:
 
 [source,bash]
@@ -40,6 +46,13 @@ Of course you can also run `ld`. Pass `gcc` the `-v` flag above, to see the invo
 
 Consider this file https://github.com/Dman95/SASM/blob/7e3ae6da1c219a68e26d38939338567e5c27151a/Linux/share/sasm/Projects/GASHellox64.asm[GASHellox64.asm]
 
+
+[source,bash]
+----
+# download file
+curl -O https://github.com/Dman95/SASM/blob/7e3ae6da1c219a68e26d38939338567e5c27151a/Linux/share/sasm/Projects/GASHellox64.asm
+----
+
 Turn it into a binary in one of these ways:
 
 [source,bash]
@@ -55,8 +68,204 @@ Of course you can also run `ld`. Pass `gcc` the `-v` flag above, to see the invo
 
 == gas (GNU assembler) on Windows
 
+The best tool for running gas GNU assembler on windows is msys2.
+
+https://www.msys2.org/
+
+Once installed, note this:
+You have at least 4 shells in the start menu:
+
+. MSYS2 MSYS (`C:\msys64\msys2_shell.cmd -msys`)
+ # this is like cygwin
+. MSYS2 MinGW 32-bit (`C:\msys64\msys2_shell.cmd -mingw32`)
+ # this is 32 bit windows
+. MSYS2 MinGW 64-bit (`C:\msys64\msys2_shell.cmd -mingw64`)
+ # this is 64 bit windows
+. MSYS2 MinGW UCRT 64-bit (`C:\msys64\msys2_shell.cmd -ucrt64`)
+ # this is 64 bit windows with the universal CRT
+
+For the examples below, we need some example code, so get git, etc.
+In any shell (e.g. MSYS2 MinGW 64-bit) do the following:
+
+[source,bash]
+----
+# update
+pacman -Syuu
+
+# get git, curl and enable man pages
+pacman -S --needed git man curl
+----
+
+Play around with the package manager a bit:
+
+[source,bash]
+----
+pacman -Syuu         # update installed stuff
+pacman -Fyy          # update the database
+pacman -F as.exe     # which package contains the assembler as.exe
+pacman -Ss assembler # what other assemblers are available: I see nasm and uasm
+pacman -Ss asm       # I see yasm
+----
+
 === gas (GNU assembler) on 32 bit Windows
+
+In any msys2 shell:
+
+[source,bash]
+----
+pacman -S --needed mingw-w64-i686-binutils  # can leave of the mingw32/ prefix from mingw32/mingw-w64-i686-binutils
+                                              # (note: the pacman commands can run from any msys2 shell)
+                                              
+# binutils alone will not get you far (missing is e.g. /mingw32/i686-w64-mingw32/lib/libkernel32.a )
+# So get gcc
+pacman -S --needed mingw-w64-i686-gcc           # binutils is a dependency, so if you get only gcc, you'll get binutils automatically
+# or:
+pacman -S --needed mingw-w64-i686-toolchain
+----
+
+Then in the MSYS2 MinGW 32-bit shell:
+
+Get code
+
+[source,bash]
+----
+curl -O https://raw.githubusercontent.com/Dman95/SASM/7e3ae6da1c219a68e26d38939338567e5c27151a/Windows/Projects/GASHello.asm
+----
+
+Compile
+
+[source,bash]
+----
+gcc -o GASHello.exe -xassembler GASHello.asm
+----
+The exact invocation can be seen with `-v` flag:
+
+[source,bash]
+----
+gcc -v -o GASHello.exe -xassembler GASHello.asm
+----
+
+If you prefer to assemble and link yourself, you can do is as follows:
+
+[source,bash]
+----
+as -o GASHello.o GASHello.asm
+
+ld -o GASHello.exe  GASHello.o -L $MSYSTEM_PREFIX/$MSYSTEM_CHOST/lib -lmsvcrt -lkernel32
+
+#Alternatively you can link as follows:
+gcc -o GASHello.exe  GASHello.o
+----
+
+
 === gas (GNU assembler) on 64 bit Windows
+
+[source,bash]
+----
+pacman -S --needed mingw-w64-x86_64-binutils  # can leave of the mingw64/ prefix from mingw64/mingw-w64-x86_64-binutils
+                                              # (note: the pacman commands can run from any msys2 shell)
+                                              
+# binutils alone will not get you far (missing is e.g. /mingw64/x86_64-w64-mingw32/lib/libkernel32.a )
+# So get gcc
+pacman -S --needed mingw-w64-x86_64-gcc           # binutils is a dependency, so if you get only gcc, you'll get binutils automatically
+# or better still:
+pacman -S --needed mingw-w64-x86_64-toolchain
+----
+
+==== Example 1
+
+Then in the MSYS2 MinGW 64-bit shell:
+
+Get code
+
+[source,bash]
+----
+curl -O https://gist.githubusercontent.com/mcandre/4d7654bf994d0c13f6503b0ef25a3105/raw/46c7d6b36ce7c4fa5e7dd60079c1d2d82b0b4aee/hello.s
+----
+
+compile
+
+[source,bash]
+----
+gcc -o hello.exe -nostartfiles -xassembler hello.s -Wl,--default-image-base-low
+----
+
+I got the information about --default-image-base-low from here:
+
+* https://github.com/mykolav/coollang-2020-fs#-relocation-truncated-to-fit-r_x86_64_32s-
+* https://www.msys2.org/news/#2021-01-31-aslr-enabled-by-default
+
+(Maby you do not need it, and can leave away -Wl,--default-image-base-low ?)
+
+Using the `-v` flag we get the full assemble and link invocation (you can even rerun it by copy-pasting the correct stuff) 
+
+[source,bash]
+----
+gcc -v -o hello.exe -nostartfiles -xassembler hello.s -Wl,--default-image-base-low
+----
+
+We can see potential linking to a whole bunch of libraries: `-lmingw32 -lgcc -lgcc_eh -lmoldname -lmingwex -lmsvcrt -lkernel32 -lpthread -ladvapi32 -lshell32 -luser32 -lkernel32 -lmingw32 -lgcc -lgcc_eh -lmoldname -lmingwex -lmsvcrt -lkernel32`
+Which ones are in use? This provides a clue: 
+
+[source,bash]
+----
+ldd ./hello.exe
+----
+
+(ignoring `ntdll.dll` and `KERNELBASE.dll`) we see we need `KERNEL32.DLL`
+
+So an alternative to gcc would be this:
+
+[source,bash]
+----
+as -o hello.o hello.s
+ld -o hello.exe --default-image-base-low  hello.o -L $MSYSTEM_PREFIX/$MSYSTEM_CHOST/lib -lkernel32
+
+#Alternatively you can link as follows:
+gcc -o hello.exe -nostartfiles -Wl,--default-image-base-low hello.o
+----
+
+Note that `-nostartfiles` is important here!
+
+
+Add flag `-s` to `ld` or `gcc` call, to strip all symbols, resulting in a smaller binary.
+
+==== Example 2
+
+In the MSYS2 MinGW 64-bit shell:
+
+Get some code
+
+[source,bash]
+----
+curl -O https://raw.githubusercontent.com/Dman95/SASM/7e3ae6da1c219a68e26d38939338567e5c27151a/Windows/Projects/GASHellox64.asm
+----
+
+Compile with gcc
+
+[source,bash]
+----
+x64.exe -nostartfiles -xassembler GASHellox64.asm -Wl,--default-image-base-low
+----
+
+Used libs? This provides a clue:
+
+[source,bash]
+----
+ldd ./GASHellox64.exe
+----
+
+(ignoring `ntdll.dll` and `KERNELBASE.dll`) we see we need `KERNEL32.DLL` and `MSVCRT`
+
+So we can also do this:
+
+[source,bash]
+----
+as -o GASHellox64.o GASHellox64.asm
+ld -o GASHellox64 --default-image-base-low  GASHellox64.o -L $MSYSTEM_PREFIX/$MSYSTEM_CHOST/lib -lmsvcrt -lkernel32
+# Alternatively you can link as follows:
+gcc -o GASHellox64.exe  -Wl,--default-image-base-low GASHellox64.o
+----
 
 == gas (GNU assembler) / gcc command line flags and options
 
