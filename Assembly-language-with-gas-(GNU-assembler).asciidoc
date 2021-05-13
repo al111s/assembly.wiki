@@ -11,6 +11,7 @@ Example block turns into collapsible summary/details.
 
 Consider the following gas code for 32 bit linux:
 
+.*`exit1.s`*
 [source,asm]
 ----
         .section .data
@@ -26,8 +27,12 @@ _start:
 
 Run it. Here is the **execution script**:  
 The important line in the code below, is the gcc invocation:
+
+.*`exec1.sh`*
 [source,bash]
 ----
+#!/usr/bin/env bash
+
 INDENT="    "
 charcode=96
 
@@ -42,26 +47,26 @@ for link_flag in `#a)` ""              `#empty`                      \
     chardisp="$(python3 -c "print(chr( $charcode ))")"
     echo -e "\n\n\n${chardisp}) $link_flag"
     echo "===================================="
-    rm  -f exit   # clear any previous binary
+    rm  -f exit1   # clear any previous binary
     
-    # create binary exit from code in exit.s
-    gcc -o exit -m32 -nostdlib $link_flag `#-fno-use-linker-plugin`  -x assembler exit.s
+    # create binary exit1 from code in exit1.s
+    gcc -o exit1 -m32 -nostdlib $link_flag `#-fno-use-linker-plugin`  -x assembler exit1.s
     #           -m32 -> 32 bit assembly
     #                -nostdlib -> implies -nostartfiles (crt*) [avoid error "multiple definition of `_start'", "undefined reference to `main'"] and also does not link any libraries (libc, libgcc)
     #                                       -fno-use-linker-plugin -> best inspected by adding the -v flag to the command above
-    #                                                                -x assembler -> needed is file were named exit.asm (gas detects .s files as assembly, but not .asm)
+    #                                                                -x assembler -> needed is file were named exit1.asm (gas detects .s files as assembly, but not .asm)
 
-    echo -e "\nfile exit"
-    file exit 2>&1 | sed "s/^/$INDENT/"
+    echo -e "\nfile exit1"
+    file exit1 2>&1 | sed "s/^/$INDENT/"
 
-    echo -e "\nldd exit"
-    ldd exit 2>&1 | sed "s/^/$INDENT/"
+    echo -e "\nldd exit1"
+    ldd exit1 2>&1 | sed "s/^/$INDENT/"
 
-    echo -e "\nnm exit"
-    nm exit 2>&1 | sed "s/^/$INDENT/"
+    echo -e "\nnm exit1"
+    nm exit1 2>&1 | sed "s/^/$INDENT/"
 
-    echo -e "\nwc -c < exit   # size in bytes"
-    wc -c < exit 2>&1 | sed "s/^/$INDENT/"
+    echo -e "\nwc -c < exit1   # size in bytes"
+    wc -c < exit1 2>&1 | sed "s/^/$INDENT/"
 done
 
 ----
