@@ -1,5 +1,10 @@
 :toc:
 
+[%collapsible]
+====
+Example block turns into collapsible summary/details.
+====
+
 == gas (GNU assembler) on Linux
 
 === gas (GNU assembler) on 32 bit Linux
@@ -63,6 +68,9 @@ done
 
 The output is a continually smaller binary. See the details below, noting the size:
 
+.*Click* to see output
+[%collapsible]
+====
 [source]
 ----
 a) 
@@ -160,6 +168,7 @@ wc -c < exit   # size in bytes
     236
 
 ----
+====
 
 Of course we can also assemble and link with `as` and `ld`, instead of the `gcc` call of the execution script.  
 To see the needed `as` and `ld` commands, just add `-v` to the `gcc` call in the execution script.
