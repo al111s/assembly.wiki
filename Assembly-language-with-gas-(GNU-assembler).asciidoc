@@ -1,10 +1,40 @@
 :toc:
 
+The following is a tutorial for which commands to issue with gas (GNU assembler), to get a runnable binary under Linux and Windows.
+
 == gas (GNU assembler) on Linux
 
 === gas (GNU assembler) on 32 bit Linux
 
+Consider this file https://raw.githubusercontent.com/Dman95/SASM/7e3ae6da1c219a68e26d38939338567e5c27151a/Linux/share/sasm/Projects/GASHello.asm[GASHello.asm]
 
+Turn it into a binary in one of these ways:
+
+[source,bash]
+----
+rm  -f GASHello # remove any existing binary
+gcc -o GASHello -m32 -x assembler GASHello.asm
+./GASHello
+ls -l GASHello
+ldd   GASHello
+
+# if you want to be explicit about the library you're linking
+rm  -f GASHello # remove any existing binary
+gcc -o GASHello -nodefaultlibs -m32 -x assembler GASHello.asm -lc
+./GASHello
+ls -l GASHello
+ldd   GASHello
+
+# run as and link with gcc
+rm -f GASHello.o GASHello # remove any existing binary or object
+as --32 -o GASHello.o GASHello.asm
+gcc -m32 -o GASHello GASHello.o
+./GASHello
+ls -l GASHello
+ldd   GASHello
+----
+
+Of course you can also run `ld`. Pass `gcc` the `-v` flag above, to see the invocations of `as` and `ld`.
 
 === gas (GNU assembler) on 64 bit Linux
 
