@@ -1,10 +1,5 @@
 :toc:
 
-[%collapsible]
-====
-Example block turns into collapsible summary/details.
-====
-
 == gas (GNU assembler) on Linux
 
 === gas (GNU assembler) on 32 bit Linux
@@ -177,6 +172,24 @@ wc -c < exit   # size in bytes
 
 Of course we can also assemble and link with `as` and `ld`, instead of the `gcc` call of the execution script.  
 To see the needed `as` and `ld` commands, just add `-v` to the `gcc` call in the execution script.
+
+The result is that the `as` command is always the same...
+
+[source,bash]
+----
+as --32 -o exit1.o exit1.s
+----
+
+... and the `ld` command is:
+
+[source,bash]
+----
+`#a) and b)` ld --build-id -m elf_i386 --hash-style=gnu -dynamic-linker /lib/ld-linux.so.2 -pie -o exit1 exit1.o
+`#c)`        ld --build-id -m elf_i386 --hash-style=gnu -static -o exit1 exit1.o
+`#d)`        ld --build-id -m elf_i386 --hash-style=gnu -static -o exit1 -s exit1.o
+`#e)`        ld --build-id -m elf_i386 --hash-style=gnu -static -o exit1 -s --nmagic exit1.o
+`#f)`        ld            -m elf_i386 --hash-style=gnu -static -o exit1 -s --nmagic exit1.o
+----
 
 
 === gas (GNU assembler) on 64 bit Linux
