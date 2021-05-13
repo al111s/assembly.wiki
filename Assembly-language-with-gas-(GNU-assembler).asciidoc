@@ -19,11 +19,12 @@ _start:
 ----
 
 
-Run it. The important line in the code below, is the gcc invocation:
+Run it. Here is the **execution script**:  
+The important line in the code below, is the gcc invocation:
 [source,bash]
 ----
-rm  -f exit   # clear any previous binary
 INDENT="    "
+charcode=96
 
 for link_flag in     ""              `#empty`                      \
                      "-pie -fpie"                                  \
@@ -32,15 +33,18 @@ for link_flag in     ""              `#empty`                      \
                      "-static -s -Wl,--nmagic"                     \
                      "-static -s -Wl,--nmagic,--build-id=none"     \
                      ; do
-    echo -e "\n\n\n$link_flag"
+    $((++charcode)) 2> /dev/null
+    chardisp="$(python3 -c "print(chr( $charcode ))")"
+    echo -e "\n\n\n${chardisp}) $link_flag"
     echo "===================================="
     rm  -f exit   # clear any previous binary
-
+    
     # create binary exit from code in exit.s
-    gcc -o exit -m32 -nostdlib $link_flag -x assembler   exit.s
+    gcc -o exit -m32 -nostdlib $link_flag `#-fno-use-linker-plugin`  -x assembler exit.s
     #           -m32 -> 32 bit assembly
     #                -nostdlib -> implies -nostartfiles (crt*) [avoid error "multiple definition of `_start'", "undefined reference to `main'"] and also does not link any libraries (libc, libgcc)
-    #                                         -x assembler -> needed is file were named exit.asm (gas detects .s files as assembly, but not .asm)
+    #                                       -fno-use-linker-plugin -> best inspected by adding the -v flag to the command above
+    #                                                                -x assembler -> needed is file were named exit.asm (gas detects .s files as assembly, but not .asm)
 
     echo -e "\nfile exit"
     file exit 2>&1 | sed "s/^/$INDENT/"
@@ -61,11 +65,11 @@ The output is a continually smaller binary. See the details below, noting the si
 
 [source]
 ----
-   (empty)
+a) 
 ====================================
-   # same as -pie -fpie
+   # same as b)
 
--pie -fpie
+b) -pie -fpie
 ====================================
 
 file exit
@@ -86,7 +90,7 @@ wc -c < exit   # size in bytes
 
 
 
--static
+c) -static
 ====================================
 
 file exit
@@ -106,7 +110,7 @@ wc -c < exit   # size in bytes
 
 
 
--static -s
+d) -static -s
 ====================================
 
 file exit
@@ -123,7 +127,7 @@ wc -c < exit   # size in bytes
 
 
 
--static -s -Wl,--nmagic
+e) -static -s -Wl,--nmagic
 ====================================
 
 file exit
@@ -140,7 +144,7 @@ wc -c < exit   # size in bytes
 
 
 
--static -s -Wl,--nmagic,--build-id=none
+f) -static -s -Wl,--nmagic,--build-id=none
 ====================================
 
 file exit
@@ -155,38 +159,11 @@ nm exit
 wc -c < exit   # size in bytes
     236
 
-
 ----
 
-[source,bash]
-----
-rm  -f exit   # clear any previous binary
+Of course we can also assemble and link with `as` and `ld`, instead of the `gcc` call of the execution script.  
+To see the needed `as` and `ld` commands, just add `-v` to the `gcc` call in the execution script.
 
-# create binary exit from code in exit.s
-gcc -o exit -m32 -nostartfiles -shared -x assembler   exit.s
-#           -m32 -> 32 bit assembly
-#                -nostartfiles -> no startfiles (crt*) [avoid error "multiple definition of `_start'", "undefined reference to `main'"]
-#                              -shared (default: dynamically linked position independant executable)
-#                               -x assembler -> needed is file were named exit.asm (gas detects .s files as assembly, but not .asm)
-
-file exit
-# -> exit: ELF 32-bit LSB pie executable, Intel 80386, version 1 (SYSV), dynamically linked, BuildID[sha1]=0f620270463343a8e75f301b4aa123dd1d1588f9, not stripped
-# Note: 32-bit pie
-
-ldd exit
-# ->
-#	linux-gate.so.1 (0xf7ede000)
-#	libc.so.6 => /lib32/libc.so.6 (0xf7cc4000)
-#	/lib/ld-linux.so.2 (0xf7ee0000)
-
-nm exit
-# ->
-# 00002fa0 d _DYNAMIC
-# 00001000 T _start
-
-ls -l exit
-# -> 13004
-----
 
 === gas (GNU assembler) on 64 bit Linux
 
