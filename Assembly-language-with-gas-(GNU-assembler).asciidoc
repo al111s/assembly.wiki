@@ -31,12 +31,12 @@ The important line in the code below, is the gcc invocation:
 INDENT="    "
 charcode=96
 
-for link_flag in     ""              `#empty`                      \
-                     "-pie -fpie"                                  \
-                     "-static"       `#implies "-no-pie -fno-pie"` \
-                     "-static -s"                                  \
-                     "-static -s -Wl,--nmagic"                     \
-                     "-static -s -Wl,--nmagic,--build-id=none"     \
+for link_flag in `#a)` ""              `#empty`                      \
+                 `#b)` "-pie -fpie"                                  \
+                 `#c)` "-static"       `#implies "-no-pie -fno-pie"` \
+                 `#d)` "-static -s"                                  \
+                 `#e)` "-static -s -Wl,--nmagic"                     \
+                 `#f)` "-static -s -Wl,--nmagic,--build-id=none"     \
                      ; do
     $((++charcode)) 2> /dev/null
     chardisp="$(python3 -c "print(chr( $charcode ))")"
